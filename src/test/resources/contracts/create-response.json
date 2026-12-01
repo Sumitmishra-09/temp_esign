@@ -1,0 +1,29 @@
+{
+  "eStampLeegalityAPIResponse": {
+    "messageHeader": {
+      "source": "Payout",
+      "transactionId": "MOCK-APPLICATION-001",
+      "dateTimeStamp": "2026-11-23T11:21:57.0768"
+    },
+    "messageBody": {
+      "responseDetails": {
+        "application_id": "010120260000000000001",
+        "status_code": "1",
+        "description": "Success",
+        "success": "true",
+        "documentId": "MOCKDOCUMENT000000000000001",
+        "invitation_detail": [
+          {
+            "name": "Mock Signer",
+            "email": "signer@example.test",
+            "phone": "9999999999",
+            "signUrl": "http://localhost:9091/sign/00000000-0000-0000-0000-000000000001",
+            "active": true,
+            "expiryDate": "2026-11-24T18:29:59Z"
+          }
+        ]
+      },
+      "responseStatus": "Ok"
+    }
+  }
+}

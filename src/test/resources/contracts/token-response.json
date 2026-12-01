@@ -1,0 +1,5 @@
+{
+  "expiresIn": 3600,
+  "tokenType": "Bearer",
+  "accessToken": "mock-jwt-placeholder"
+}

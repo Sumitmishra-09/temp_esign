@@ -1,0 +1,83 @@
+{
+  "source_system": "Payout",
+  "username": "mock-user",
+  "password": "mock-password",
+  "webhookurl": "http://localhost:9091/mock/callback",
+  "estamp_request": {
+    "file": {
+      "name": "mock-agreement.pdf",
+      "file": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK",
+      "templateId": "",
+      "fields": null,
+      "allowFill": false
+    },
+    "invitees": [
+      {
+        "name": "Mock Signer",
+        "email": "signer@example.test",
+        "phone": "9999999999",
+        "emailNotification": true,
+        "phoneNotification": true,
+        "expiryTime": 0,
+        "appearances": [
+          {
+            "x1": 20,
+            "y1": 20,
+            "x2": 120,
+            "y2": 80,
+            "page": "A"
+          }
+        ],
+        "fixedName": "",
+        "noName": "",
+        "orgConfig": {
+          "require": false,
+          "name": "",
+          "sealType": ""
+        },
+        "enforceAuthentication": false,
+        "captureLocation": true,
+        "capturePhoto": true,
+        "supportingDocuments": "",
+        "webhook": {
+          "success": "http://localhost:9091/mock/callback",
+          "failure": "http://localhost:9091/mock/callback",
+          "version": 2.5
+        },
+        "baseUrl": "",
+        "redirectUrl": "",
+        "retry": 5,
+        "customConsent": "",
+        "signatures": [
+          {
+            "type": "AADHAAR",
+            "config": {
+              "authTypes": [
+                "OTP",
+                "BIO"
+              ],
+              "verifyName": false,
+              "verifyPincode": "",
+              "verifyState": "",
+              "verifyYob": 0,
+              "verifyGender": "M",
+              "verifyTitle": "",
+              "id": "",
+              "passkey": ""
+            }
+          }
+        ]
+      }
+    ],
+    "irn": "MOCK-APPLICATION-001",
+    "folderId": "",
+    "expiryDays": 1,
+    "requestSignOrder": false,
+    "deleteOnComplete": false,
+    "message": "",
+    "stampSeries": null,
+    "seriesGroup": null,
+    "stampValue": null,
+    "attachments": null
+  }
+}

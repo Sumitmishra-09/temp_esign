@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "format": "httpie",
+    "version": "1.0.0",
+    "contentType": "collection",
+    "schema": "https://schema.httpie.io/1.0.0.json",
+    "docs": "https://httpie.io/r/help/export-from-httpie",
+    "source": "HTTPie Desktop 2025.2.0"
+  },
+  "entry": {
+    "name": "hdb_esign",
+    "icon": {
+      "name": "default",
+      "color": "gray"
+    },
+    "auth": {
+      "type": "basic",
+      "credentials": {
+        "username": "admin",
+        "password": "admin"
+      },
+      "target": "headers"
+    },
+    "requests": [
+      {
+        "name": "token",
+        "url": "http://localhost:9091/gateway/security/getJsonWebToken",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "user",
+            "value": "",
+            "enabled": false
+          }
+        ],
+        "queryParams": [],
+        "pathParams": [],
+        "auth": {
+          "type": "inherited"
+        },
+        "body": {
+          "type": "text",
+          "file": {
+            "name": ""
+          },
+          "text": {
+            "value": "{\n  \"claimsSet\": {\n    \"sourceCode\": \"Payout\"\n  }\n}",
+            "format": "application/json"
+          },
+          "form": {
+            "isMultipart": false,
+            "fields": []
+          },
+          "graphql": {
+            "query": "",
+            "variables": ""
+          }
+        }
+      },
+      {
+        "name": "signing_request",
+        "url": "http://localhost:9091/Estamp_Leegality/1.0/eStampLeegality",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "sourceCode",
+            "value": "Payout",
+            "enabled": true
+          },
+          {
+            "name": "x-Gateway-APIKey",
+            "value": "asd",
+            "enabled": true
+          },
+          {
+            "name": "client_id",
+            "value": "asd",
+            "enabled": true
+          },
+          {
+            "name": "client_secret",
+            "value": "dasd",
+            "enabled": true
+          }
+        ],
+        "queryParams": [],
+        "pathParams": [],
+        "auth": {
+          "type": "bearer",
+          "credentials": {
+            "username": "",
+            "password": "eyJraWQiOiJoZGJzdXBwb3J0IiwiYWxnIjoiUlMyNTYifQ.eyJleHAiOjE3OTYxMjU5MDksImF1ZCI6WyJzeXM6ZGVmYXVsdEFwcGxpY2F0aW9uIiwidWF0Il0sInNvdXJjZUNvZGUiOiJQYXlvdXQiLCJpc3MiOiJKV1RJc3N1ZXIiLCJpYXQiOjE3OTYxMjIzMDksInN1YiI6InN5czpkZWZhdWx0QXBwbGljYXRpb24ifQ.KKAuE9sixM7jl0U6SxVNVy6O0w4ofEo_M-1H0mQpIVp-wppvJOfTsU_JzDMBTMJ2An7LXix4RGdfBTpKyxVh_lBszY0IS45yOYDd3o0abXCB4CK7uktP3Hd5CXjQfe__NS-cATKXCFhJq2pvziL_rDh_38yqwBBYCnrreVqYaW69_zAAYbDwWg7uUvO9refYKmmpkOdeEyRljcFkN-s2QcR4_sttS487G_tEZtPf0y4_gPzLirccd0m7Gy59Vciu_ZMOru5tuGmuDOYNok7SPENV-sx8b8PAbduZrvjGCpaWmJbEaR5NIW4aGppC_Qd2ik5UJXqS4wF9BztnuoR5MA"
+          },
+          "target": "headers"
+        },
+        "body": {
+          "type": "text",
+          "file": {
+            "name": ""
+          },
+          "text": {
+            "value": "{\n  \"source_system\": \"Payout\",\n  \"username\": \"mock-user\",\n  \"password\": \"mock-password\",\n  \"webhookurl\": \"http://localhost:9091/mock/callback\",\n  \"estamp_request\": {\n    \"file\": {\n      \"name\": \"mock-agreement.pdf\",\n      \"file\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK\",\n      \"templateId\": \"\",\n      \"fields\": null,\n      \"allowFill\": false\n    },\n    \"invitees\": [\n      {\n        \"name\": \"Mock Signer\",\n        \"email\": \"signer@example.test\",\n        \"phone\": \"9999999999\",\n        \"emailNotification\": true,\n        \"phoneNotification\": true,\n        \"expiryTime\": 0,\n        \"appearances\": [\n          {\n            \"x1\": 20,\n            \"y1\": 20,\n            \"x2\": 120,\n            \"y2\": 80,\n            \"page\": \"A\"\n          }\n        ],\n        \"fixedName\": \"\",\n        \"noName\": \"\",\n        \"orgConfig\": {\n          \"require\": false,\n          \"name\": \"\",\n          \"sealType\": \"\"\n        },\n        \"enforceAuthentication\": false,\n        \"captureLocation\": true,\n        \"capturePhoto\": true,\n        \"supportingDocuments\": \"\",\n        \"webhook\": {\n          \"success\": \"http://localhost:9091/mock/callback\",\n          \"failure\": \"http://localhost:9091/mock/callback\",\n          \"version\": 2.5\n        },\n        \"baseUrl\": \"\",\n        \"redirectUrl\": \"\",\n        \"retry\": 5,\n        \"customConsent\": \"\",\n        \"signatures\": [\n          {\n            \"type\": \"AADHAAR\",\n            \"config\": {\n              \"authTypes\": [\n                \"OTP\",\n                \"BIO\"\n              ],\n              \"verifyName\": false,\n              \"verifyPincode\": \"\",\n              \"verifyState\": \"\",\n              \"verifyYob\": 0,\n              \"verifyGender\": \"M\",\n              \"verifyTitle\": \"\",\n              \"id\": \"\",\n              \"passkey\": \"\"\n            }\n          }\n        ]\n      }\n    ],\n    \"irn\": \"MOCK-APPLICATION-001\",\n    \"folderId\": \"\",\n    \"expiryDays\": 1,\n    \"requestSignOrder\": false,\n    \"deleteOnComplete\": false,\n    \"message\": \"\",\n    \"stampSeries\": null,\n    \"seriesGroup\": null,\n    \"stampValue\": null,\n    \"attachments\": null\n  }\n}",
+            "format": "application/json"
+          },
+          "form": {
+            "isMultipart": false,
+            "fields": []
+          },
+          "graphql": {
+            "query": "",
+            "variables": ""
+          }
+        }
+      },
+      {
+        "name": "pending_esgin_data",
+        "url": "localhost:9091/mock/esign-requests?status=PENDING_ESIGN",
+        "method": "GET",
+        "headers": [],
+        "queryParams": [],
+        "pathParams": [],
+        "auth": {
+          "type": "inherited"
+        },
+        "body": {
+          "type": "none",
+          "file": {
+            "name": ""
+          },
+          "text": {
+            "value": "",
+            "format": "application/json"
+          },
+          "form": {
+            "isMultipart": false,
+            "fields": []
+          },
+          "graphql": {
+            "query": "",
+            "variables": ""
+          }
+        }
+      },
+      {
+        "name": "callback_recevied",
+        "url": "localhost:9091/mock/esign-requests?status=CALLBACK_ACKNOWLEDGED",
+        "method": "GET",
+        "headers": [],
+        "queryParams": [],
+        "pathParams": [],
+        "auth": {
+          "type": "inherited"
+        },
+        "body": {
+          "type": "none",
+          "file": {
+            "name": ""
+          },
+          "text": {
+            "value": "",
+            "format": "application/json"
+          },
+          "form": {
+            "isMultipart": false,
+            "fields": []
+          },
+          "graphql": {
+            "query": "",
+            "variables": ""
+          }
+        }
+      },
+      {
+        "name": "download_document_detail",
+        "url": "localhost:9091/Leegality_GetDocumentDetail/1.0/getDocumentDetail",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "x-Gateway-APIKey",
+            "value": "asdasd",
+            "enabled": true
+          }
+        ],
+        "queryParams": [],
+        "pathParams": [],
+        "auth": {
+          "type": "inherited"
+        },
+        "body": {
+          "type": "text",
+          "file": {
+            "name": ""
+          },
+          "text": {
+            "value": "{\n  \"leegalityGetDocumentDetailAPIRequest\": {\n    \"messageHeader\": {\n      \"source\": \"ServiceBus\",\n      \"transactionId\": \"5454543\",\n      \"dateTimeStamp\": \"11:12:13:00:00:00\"\n    },\n    \"messageBody\": {\n      \"documentid\": \"4973AAFD8D9140EA8650434A26\"\n    }\n  }\n}",
+            "format": "application/json"
+          },
+          "form": {
+            "isMultipart": false,
+            "fields": []
+          },
+          "graphql": {
+            "query": "",
+            "variables": ""
+          }
+        }
+      }
+    ]
+  }
+}

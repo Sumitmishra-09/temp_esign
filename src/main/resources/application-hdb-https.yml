@@ -1,0 +1,11 @@
+# Optional profile for keeping HDB's https://<host>:5443 URL shape.
+# Supply a certificate trusted by the calling application; no private key is bundled.
+server:
+  port: ${PORT:5443}
+  ssl:
+    enabled: true
+    key-store: ${MOCK_TLS_KEYSTORE}
+    key-store-password: ${MOCK_TLS_KEYSTORE_PASSWORD}
+    key-store-type: ${MOCK_TLS_KEYSTORE_TYPE:PKCS12}
+mock:
+  public-base-url: ${MOCK_PUBLIC_BASE_URL:https://localhost:5443}

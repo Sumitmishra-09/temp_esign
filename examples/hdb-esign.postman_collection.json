@@ -1,0 +1,315 @@
+{
+  "info": {
+    "name": "HDB eSign v2 - token, create, document details and callback",
+    "description": "Three inbound HDB gateway APIs plus an independent outbound callback. Get Document Detail reads current signing state and never sends a callback. Set server MOCK_CALLBACK_ENABLED=false for polling-only tests. Both details request forms are supplied because the original ODT input table and example disagree. The default callback receiver is inside this Spring app at /mock/callback. Signing is manual by default; open signUrl and click Complete mock signing. No separate receiver process is needed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9091"
+    },
+    {
+      "key": "callbackUrl",
+      "value": "http://localhost:9091/mock/callback"
+    },
+    {
+      "key": "basicUser",
+      "value": "mock-user"
+    },
+    {
+      "key": "basicPassword",
+      "value": "mock-password"
+    },
+    {
+      "key": "apiKey",
+      "value": "mock-key"
+    },
+    {
+      "key": "clientId",
+      "value": "mock-client"
+    },
+    {
+      "key": "clientSecret",
+      "value": "mock-secret"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "documentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/gateway/security/getJsonWebToken",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{basicUser}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{basicPassword}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"claimsSet\": {\n    \"sourceCode\": \"Payout\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Token returned\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"accessToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Create eSign",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/Estamp_Leegality/1.0/eStampLeegality",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-Gateway-APIKey",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "client_id",
+            "value": "{{clientId}}"
+          },
+          {
+            "key": "client_secret",
+            "value": "{{clientSecret}}"
+          },
+          {
+            "key": "sourceCode",
+            "value": "Payout"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source_system\": \"Payout\",\n  \"username\": \"mock-user\",\n  \"password\": \"mock-password\",\n  \"webhookurl\": \"{{callbackUrl}}\",\n  \"estamp_request\": {\n    \"file\": {\n      \"name\": \"mock-agreement.pdf\",\n      \"file\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK\",\n      \"templateId\": \"\",\n      \"fields\": null,\n      \"allowFill\": false\n    },\n    \"invitees\": [\n      {\n        \"name\": \"Mock Signer\",\n        \"email\": \"signer@example.test\",\n        \"phone\": \"9999999999\",\n        \"emailNotification\": true,\n        \"phoneNotification\": true,\n        \"expiryTime\": 0,\n        \"appearances\": [\n          {\n            \"x1\": 20,\n            \"y1\": 20,\n            \"x2\": 120,\n            \"y2\": 80,\n            \"page\": \"A\"\n          }\n        ],\n        \"fixedName\": \"\",\n        \"noName\": \"\",\n        \"orgConfig\": {\n          \"require\": false,\n          \"name\": \"\",\n          \"sealType\": \"\"\n        },\n        \"enforceAuthentication\": false,\n        \"captureLocation\": true,\n        \"capturePhoto\": true,\n        \"supportingDocuments\": \"\",\n        \"webhook\": {\n          \"success\": \"{{callbackUrl}}\",\n          \"failure\": \"{{callbackUrl}}\",\n          \"version\": 2.5\n        },\n        \"baseUrl\": \"\",\n        \"redirectUrl\": \"\",\n        \"retry\": 5,\n        \"customConsent\": \"\",\n        \"signatures\": [\n          {\n            \"type\": \"AADHAAR\",\n            \"config\": {\n              \"authTypes\": [\n                \"OTP\",\n                \"BIO\"\n              ],\n              \"verifyName\": false,\n              \"verifyPincode\": \"\",\n              \"verifyState\": \"\",\n              \"verifyYob\": 0,\n              \"verifyGender\": \"M\",\n              \"verifyTitle\": \"\",\n              \"id\": \"\",\n              \"passkey\": \"\"\n            }\n          }\n        ]\n      }\n    ],\n    \"irn\": \"MOCK-APPLICATION-001\",\n    \"folderId\": \"\",\n    \"expiryDays\": 1,\n    \"requestSignOrder\": false,\n    \"deleteOnComplete\": false,\n    \"message\": \"\",\n    \"stampSeries\": null,\n    \"seriesGroup\": null,\n    \"stampValue\": null,\n    \"attachments\": null\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const details = pm.response.json().eStampLeegalityAPIResponse.messageBody.responseDetails;",
+              "  pm.test(\"String success\", () => pm.expect(details.success).to.eql(\"true\"));",
+              "  pm.collectionVariables.set(\"signUrl\", details.invitation_detail[0].signUrl);",
+              "  pm.collectionVariables.set(\"documentId\", details.documentId);",
+              "  console.log(\"Signing page:\", details.invitation_detail[0].signUrl);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Get Document Detail (ODT example)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/Leegality_GetDocumentDetail/1.0/getDocumentDetail",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-Gateway-APIKey",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"leegalityGetDocumentDetailAPIRequest\": {\n    \"messageHeader\": {\n      \"source\": \"ServiceBus\",\n      \"transactionId\": \"5454543\",\n      \"dateTimeStamp\": \"11:12:13:00:00:00\"\n    },\n    \"messageBody\": {\n      \"documentid\": \"{{documentId}}\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Details returned\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const details = pm.response.json().leegalityGetDocumentDetailAPIResponse.messageBody.responseDetails;",
+              "  pm.test(\"Document ID matches create\", () => pm.expect(details.documentid).to.eql(pm.collectionVariables.get(\"documentId\")));",
+              "  pm.test(\"Boolean success\", () => pm.expect(details.success).to.eql(true));",
+              "  console.log(\"Signed:\", details.data.data.requests.map(r => r.signed));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3b. Get Document Detail (flat table compatibility)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/Leegality_GetDocumentDetail/1.0/getDocumentDetail",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-Gateway-APIKey",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source_system\": \"Payout\",\n  \"username\": \"mock-user\",\n  \"password\": \"mock-password\",\n  \"documentid\": \"{{documentId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Details returned\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const details = pm.response.json().leegalityGetDocumentDetailAPIResponse.messageBody.responseDetails;",
+              "  pm.test(\"Document ID matches create\", () => pm.expect(details.documentid).to.eql(pm.collectionVariables.get(\"documentId\")));",
+              "  pm.test(\"Boolean success\", () => pm.expect(details.success).to.eql(true));",
+              "  console.log(\"Signed:\", details.data.data.requests.map(r => r.signed));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mock - List all eSign requests and statuses",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/mock/esign-requests",
+        "description": "Read-only mock monitoring. Optional ?status=PENDING_ESIGN or ?status=CALLBACK_ACKNOWLEDGED. HTTP 2xx acknowledgement does not prove downstream processing. History resets on restart."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request list returned\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const result = pm.response.json();",
+              "  pm.test(\"Count matches rows\", () => pm.expect(result.count).to.eql(result.requests.length));",
+              "  console.table(result.requests.map(r => ({documentId: r.documentId, irn: r.irn, status: r.status, attempts: r.callback.attempts})));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mock - Received callback inbox",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mock/callbacks",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Mock - Latest callback payload",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mock/callbacks/{{documentId}}",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ]
+}

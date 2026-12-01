@@ -1,0 +1,125 @@
+{
+  "leegalityGetDocumentDetailAPIResponse": {
+    "messageHeader": {
+      "source": "ServiceBus",
+      "transactionId": "5454543",
+      "dateTimeStamp": "11:12:13:00:00:00"
+    },
+    "messageBody": {
+      "responseDetails": {
+        "application_id": "010120260000000000001",
+        "documentid": "MOCKDOCUMENT000000000000001",
+        "description": "Success",
+        "success": true,
+        "data": {
+          "data": {
+            "auditTrail": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK",
+            "documentId": "MOCKDOCUMENT000000000000001",
+            "irn": "MOCK-APPLICATION-001",
+            "folderId": null,
+            "requests": [
+              {
+                "active": true,
+                "email": "signer@example.test",
+                "expired": false,
+                "expiryDate": "04-06-2022 23:59:59",
+                "name": "Mock Signer",
+                "phone": "9999999999",
+                "rejected": false,
+                "signType": "AADHAAR",
+                "signUrl": "http://localhost:9091/sign/00000000-0000-0000-0000-000000000001",
+                "signed": true
+              }
+            ],
+            "files": [
+              "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK"
+            ],
+            "signers": [
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              },
+              {
+                "name": "Mock Signer",
+                "pincode": "000000",
+                "state": "Mock State",
+                "title": "0000"
+              }
+            ]
+          },
+          "messages": [],
+          "status": 1
+        }
+      },
+      "responseStatus": "ok"
+    }
+  }
+}

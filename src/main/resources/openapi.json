@@ -1,0 +1,1942 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HDB eSign gateway mock",
+    "version": "1.0.0",
+    "description": "Three documented HDB gateway APIs plus an outbound callback. Based on supplied token/create PDF, v1.7 details ODT and Webhook Response.odt. Matches supplied success shapes; does not establish production parity for errors, pending states, authentication or signing. In-memory state resets on restart."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:9091"
+    }
+  ],
+  "tags": [
+    {
+      "name": "HDB gateway"
+    },
+    {
+      "name": "Local signing helpers",
+      "description": "Testing conveniences, not HDB provider contracts"
+    },
+    {
+      "name": "Mock monitoring",
+      "description": "Read-only visibility into the mock's requests and callback delivery"
+    },
+    {
+      "name": "Mock callback receiver",
+      "description": "Callback receiver and inbox inside this Spring app; no separate server needed"
+    }
+  ],
+  "paths": {
+    "/gateway/security/getJsonWebToken": {
+      "post": {
+        "tags": [
+          "HDB gateway"
+        ],
+        "operationId": "getToken",
+        "summary": "Get mock bearer token",
+        "security": [
+          {
+            "BasicAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              },
+              "example": {
+                "claimsSet": {
+                  "sourceCode": "Payout"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful mock response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                },
+                "example": {
+                  "expiresIn": 3600,
+                  "tokenType": "Bearer",
+                  "accessToken": "mock-jwt-placeholder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "HTTP 400: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP 401: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Estamp_Leegality/1.0/eStampLeegality": {
+      "post": {
+        "tags": [
+          "HDB gateway"
+        ],
+        "operationId": "createEsign",
+        "summary": "Create eSign request",
+        "description": "Returns local signing links. Signing is manual by default: open each signUrl and click Complete mock signing. The callback is posted after all invitees complete. Set MOCK_AUTO_COMPLETE=true to complete automatically after the configured delay. No real Aadhaar authentication or PDF signing occurs.",
+        "security": [
+          {
+            "GatewayApiKey": [],
+            "BearerAuth": [],
+            "ClientId": [],
+            "ClientSecret": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sourceCode",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Payout"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequest"
+              },
+              "example": {
+                "source_system": "Payout",
+                "username": "mock-user",
+                "password": "mock-password",
+                "webhookurl": "http://localhost:9091/mock/callback",
+                "estamp_request": {
+                  "file": {
+                    "name": "mock-agreement.pdf",
+                    "file": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK",
+                    "templateId": "",
+                    "fields": null,
+                    "allowFill": false
+                  },
+                  "invitees": [
+                    {
+                      "name": "Mock Signer",
+                      "email": "signer@example.test",
+                      "phone": "9999999999",
+                      "emailNotification": true,
+                      "phoneNotification": true,
+                      "expiryTime": 0,
+                      "appearances": [
+                        {
+                          "x1": 20,
+                          "y1": 20,
+                          "x2": 120,
+                          "y2": 80,
+                          "page": "A"
+                        }
+                      ],
+                      "fixedName": "",
+                      "noName": "",
+                      "orgConfig": {
+                        "require": false,
+                        "name": "",
+                        "sealType": ""
+                      },
+                      "enforceAuthentication": false,
+                      "captureLocation": true,
+                      "capturePhoto": true,
+                      "supportingDocuments": "",
+                      "webhook": {
+                        "success": "http://localhost:9091/mock/callback",
+                        "failure": "http://localhost:9091/mock/callback",
+                        "version": 2.5
+                      },
+                      "baseUrl": "",
+                      "redirectUrl": "",
+                      "retry": 5,
+                      "customConsent": "",
+                      "signatures": [
+                        {
+                          "type": "AADHAAR",
+                          "config": {
+                            "authTypes": [
+                              "OTP",
+                              "BIO"
+                            ],
+                            "verifyName": false,
+                            "verifyPincode": "",
+                            "verifyState": "",
+                            "verifyYob": 0,
+                            "verifyGender": "M",
+                            "verifyTitle": "",
+                            "id": "",
+                            "passkey": ""
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "irn": "MOCK-APPLICATION-001",
+                  "folderId": "",
+                  "expiryDays": 1,
+                  "requestSignOrder": false,
+                  "deleteOnComplete": false,
+                  "message": "",
+                  "stampSeries": null,
+                  "seriesGroup": null,
+                  "stampValue": null,
+                  "attachments": null
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful mock response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateResponse"
+                },
+                "example": {
+                  "eStampLeegalityAPIResponse": {
+                    "messageHeader": {
+                      "source": "Payout",
+                      "transactionId": "MOCK-APPLICATION-001",
+                      "dateTimeStamp": "2026-11-23T11:21:57.0768"
+                    },
+                    "messageBody": {
+                      "responseDetails": {
+                        "application_id": "010120260000000000001",
+                        "status_code": "1",
+                        "description": "Success",
+                        "success": "true",
+                        "documentId": "MOCKDOCUMENT000000000000001",
+                        "invitation_detail": [
+                          {
+                            "name": "Mock Signer",
+                            "email": "signer@example.test",
+                            "phone": "9999999999",
+                            "signUrl": "http://localhost:9091/sign/00000000-0000-0000-0000-000000000001",
+                            "active": true,
+                            "expiryDate": "2026-11-24T18:29:59Z"
+                          }
+                        ]
+                      },
+                      "responseStatus": "Ok"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "HTTP 400: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP 401: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        },
+        "callbacks": {
+          "signingCompleted": {
+            "{$request.body#/webhookurl}": {
+              "post": {
+                "summary": "Mock sends the completed document to your application",
+                "security": [],
+                "description": "Outbound callback, not an inbound mock endpoint. Optional Authorization comes from MOCK_CALLBACK_AUTHORIZATION. Any 2xx acknowledges it; unsuccessful delivery is retried by mock configuration.",
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/DocumentDetailsResponse"
+                      },
+                      "example": {
+                        "leegalityGetDocumentDetailAPIResponse": {
+                          "messageHeader": {
+                            "source": "ServiceBus",
+                            "transactionId": "5454543",
+                            "dateTimeStamp": "11:12:13:00:00:00"
+                          },
+                          "messageBody": {
+                            "responseDetails": {
+                              "application_id": "010120260000000000001",
+                              "documentid": "MOCKDOCUMENT000000000000001",
+                              "description": "Success",
+                              "success": true,
+                              "data": {
+                                "data": {
+                                  "auditTrail": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK",
+                                  "documentId": "MOCKDOCUMENT000000000000001",
+                                  "irn": "MOCK-APPLICATION-001",
+                                  "folderId": null,
+                                  "requests": [
+                                    {
+                                      "active": true,
+                                      "email": "signer@example.test",
+                                      "expired": false,
+                                      "expiryDate": "04-06-2022 23:59:59",
+                                      "name": "Mock Signer",
+                                      "phone": "9999999999",
+                                      "rejected": false,
+                                      "signType": "AADHAAR",
+                                      "signUrl": "http://localhost:9091/sign/00000000-0000-0000-0000-000000000001",
+                                      "signed": true
+                                    }
+                                  ],
+                                  "files": [
+                                    "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK"
+                                  ],
+                                  "signers": [
+                                    {
+                                      "name": "Mock Signer",
+                                      "pincode": "000000",
+                                      "state": "Mock State",
+                                      "title": "0000"
+                                    }
+                                  ]
+                                },
+                                "messages": [],
+                                "status": 1
+                              }
+                            },
+                            "responseStatus": "ok"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "2XX": {
+                    "description": "Your application acknowledges delivery; response body is ignored"
+                  },
+                  "default": {
+                    "description": "Mock retries delivery up to its configured limit"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Leegality_GetDocumentDetail/1.0/getDocumentDetail": {
+      "post": {
+        "tags": [
+          "HDB gateway"
+        ],
+        "operationId": "getDocumentDetail",
+        "summary": "Get current document signing state",
+        "description": "Independent synchronous lookup by the documentId returned from create. Does not sign, send callbacks or wait for callback delivery. Wrapped input follows the ODT example; flat input follows its conflicting field table. Only API key is required by default. Optional Bearer validation is controlled by MOCK_DOCUMENT_DETAILS_REQUIRE_BEARER.",
+        "security": [
+          {
+            "GatewayApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DocumentDetailsWrappedRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DocumentDetailsFlatRequest"
+                  }
+                ]
+              },
+              "examples": {
+                "wrappedExample": {
+                  "summary": "Concrete ODT request example",
+                  "value": {
+                    "leegalityGetDocumentDetailAPIRequest": {
+                      "messageHeader": {
+                        "source": "ServiceBus",
+                        "transactionId": "5454543",
+                        "dateTimeStamp": "11:12:13:00:00:00"
+                      },
+                      "messageBody": {
+                        "documentid": "REPLACE_WITH_DOCUMENT_ID"
+                      }
+                    }
+                  }
+                },
+                "flatTable": {
+                  "summary": "ODT input-table compatibility",
+                  "value": {
+                    "source_system": "Payout",
+                    "username": "mock-user",
+                    "password": "mock-password",
+                    "documentid": "REPLACE_WITH_DOCUMENT_ID"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful mock response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetailsResponse"
+                },
+                "example": {
+                  "leegalityGetDocumentDetailAPIResponse": {
+                    "messageHeader": {
+                      "source": "ServiceBus",
+                      "transactionId": "5454543",
+                      "dateTimeStamp": "11:12:13:00:00:00"
+                    },
+                    "messageBody": {
+                      "responseDetails": {
+                        "application_id": "010120260000000000001",
+                        "documentid": "MOCKDOCUMENT000000000000001",
+                        "description": "Success",
+                        "success": true,
+                        "data": {
+                          "data": {
+                            "auditTrail": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK",
+                            "documentId": "MOCKDOCUMENT000000000000001",
+                            "irn": "MOCK-APPLICATION-001",
+                            "folderId": null,
+                            "requests": [
+                              {
+                                "active": true,
+                                "email": "signer@example.test",
+                                "expired": false,
+                                "expiryDate": "04-06-2022 23:59:59",
+                                "name": "Mock Signer",
+                                "phone": "9999999999",
+                                "rejected": false,
+                                "signType": "AADHAAR",
+                                "signUrl": "http://localhost:9091/sign/00000000-0000-0000-0000-000000000001",
+                                "signed": true
+                              }
+                            ],
+                            "files": [
+                              "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK"
+                            ],
+                            "signers": [
+                              {
+                                "name": "Mock Signer",
+                                "pincode": "000000",
+                                "state": "Mock State",
+                                "title": "0000"
+                              }
+                            ]
+                          },
+                          "messages": [],
+                          "status": 1
+                        }
+                      },
+                      "responseStatus": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "HTTP 400: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "HTTP 401: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "HTTP 404: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sign/{token}": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Invitation UUID from the returned signUrl"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Local signing helpers"
+        ],
+        "operationId": "viewSigningPage",
+        "summary": "Open dummy signing page",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Test signing page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "HTTP 404: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Local signing helpers"
+        ],
+        "operationId": "completeSigning",
+        "summary": "Complete this invitee's mock signing",
+        "security": [],
+        "responses": {
+          "303": {
+            "description": "Redirect back to the signing page",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "HTTP 404: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "HTTP 410: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sign/{token}/document": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Invitation UUID from the returned signUrl"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Local signing helpers"
+        ],
+        "operationId": "downloadDocument",
+        "summary": "Download the unchanged uploaded PDF",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Original uploaded PDF, not digitally signed",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "HTTP 404: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock/esign-requests": {
+      "get": {
+        "tags": [
+          "Mock monitoring"
+        ],
+        "operationId": "listEsignRequests",
+        "summary": "List all eSign requests and delivery status",
+        "description": "Read-only mock convenience, not a provider endpoint. Newest requests first. In-memory history resets on restart. Includes overall/signing status and callback attempts, latest HTTP response, acknowledgement/retry times and errors. Does not return PDF bytes, credentials or callback payloads; does not sign or retry callbacks.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_ESIGN",
+                "PARTIALLY_SIGNED",
+                "EXPIRED",
+                "ESIGNED",
+                "CALLBACK_PENDING",
+                "CALLBACK_IN_PROGRESS",
+                "CALLBACK_RETRYING",
+                "CALLBACK_ACKNOWLEDGED",
+                "CALLBACK_FAILED",
+                "CALLBACK_INTERRUPTED"
+              ]
+            },
+            "description": "Optional exact overall status filter; omit for all requests."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current in-memory request summaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EsignRequestList"
+                },
+                "example": {
+                  "total": 1,
+                  "count": 1,
+                  "requests": [
+                    {
+                      "documentId": "MOCKDOCUMENT000000000000001",
+                      "applicationId": "011220261330000000001",
+                      "irn": "MOCK-APPLICATION-001",
+                      "fileName": "mock-agreement.pdf",
+                      "status": "CALLBACK_ACKNOWLEDGED",
+                      "signingStatus": "ESIGNED",
+                      "createdAt": "2026-12-01T08:00:00Z",
+                      "expiresAt": "2026-12-02T18:29:59Z",
+                      "completedAt": "2026-12-01T08:00:10Z",
+                      "inviteeCount": 1,
+                      "signedInviteeCount": 1,
+                      "callback": {
+                        "status": "ACKNOWLEDGED",
+                        "attempts": 1,
+                        "lastHttpStatus": 204,
+                        "lastAttemptAt": "2026-12-01T08:00:10Z",
+                        "acknowledgedAt": "2026-12-01T08:00:10Z",
+                        "nextAttemptAt": null,
+                        "lastError": null,
+                        "message": "Delivered (HTTP 204)"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "HTTP 400: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock/callback": {
+      "post": {
+        "tags": [
+          "Mock callback receiver"
+        ],
+        "operationId": "receiveMockCallback",
+        "summary": "Receive a callback inside this Spring app",
+        "description": "Local stand-in for your application's callback handler. Set create webhookurl to this endpoint to test with one Spring process. Stores the latest payload per document in memory, counts deliveries and returns HTTP 204. Does not complete signing or initiate callbacks. No authentication is required.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentDetailsResponse"
+              },
+              "example": {
+                "leegalityGetDocumentDetailAPIResponse": {
+                  "messageHeader": {
+                    "source": "ServiceBus",
+                    "transactionId": "5454543",
+                    "dateTimeStamp": "11:12:13:00:00:00"
+                  },
+                  "messageBody": {
+                    "responseDetails": {
+                      "application_id": "010120260000000000001",
+                      "documentid": "MOCKDOCUMENT000000000000001",
+                      "description": "Success",
+                      "success": true,
+                      "data": {
+                        "data": {
+                          "auditTrail": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK",
+                          "documentId": "MOCKDOCUMENT000000000000001",
+                          "irn": "MOCK-APPLICATION-001",
+                          "folderId": null,
+                          "requests": [
+                            {
+                              "active": true,
+                              "email": "signer@example.test",
+                              "expired": false,
+                              "expiryDate": "04-06-2022 23:59:59",
+                              "name": "Mock Signer",
+                              "phone": "9999999999",
+                              "rejected": false,
+                              "signType": "AADHAAR",
+                              "signUrl": "http://localhost:9091/sign/00000000-0000-0000-0000-000000000001",
+                              "signed": true
+                            }
+                          ],
+                          "files": [
+                            "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK"
+                          ],
+                          "signers": [
+                            {
+                              "name": "Mock Signer",
+                              "pincode": "000000",
+                              "state": "Mock State",
+                              "title": "0000"
+                            }
+                          ]
+                        },
+                        "messages": [],
+                        "status": 1
+                      }
+                    },
+                    "responseStatus": "ok"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Callback stored and acknowledged; empty response body"
+          },
+          "400": {
+            "description": "HTTP 400: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock/callbacks": {
+      "get": {
+        "tags": [
+          "Mock callback receiver"
+        ],
+        "operationId": "listReceivedCallbacks",
+        "summary": "List received callback summaries",
+        "description": "Newest received first. Counts include repeated deliveries. Metadata excludes PDF content; all receipts reset on restart. Only includes callbacks sent to the built-in receiver, not callbacks sent to your application.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current in-memory callback inbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallbackInbox"
+                },
+                "example": {
+                  "totalDocuments": 1,
+                  "totalDeliveries": 1,
+                  "callbacks": [
+                    {
+                      "documentId": "MOCKDOCUMENT000000000000001",
+                      "applicationId": "011220261330000000001",
+                      "irn": "MOCK-APPLICATION-001",
+                      "deliveries": 1,
+                      "firstReceivedAt": "2026-12-01T08:00:10Z",
+                      "lastReceivedAt": "2026-12-01T08:00:10Z"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock/callbacks/{documentId}": {
+      "get": {
+        "tags": [
+          "Mock callback receiver"
+        ],
+        "operationId": "getReceivedCallback",
+        "summary": "View the latest received callback payload",
+        "description": "Returns the original JSON body, including Base64 files and auditTrail. Returns 404 until this receiver has accepted a callback for the document.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest received callback body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetailsResponse"
+                },
+                "example": {
+                  "leegalityGetDocumentDetailAPIResponse": {
+                    "messageHeader": {
+                      "source": "ServiceBus",
+                      "transactionId": "5454543",
+                      "dateTimeStamp": "11:12:13:00:00:00"
+                    },
+                    "messageBody": {
+                      "responseDetails": {
+                        "application_id": "010120260000000000001",
+                        "documentid": "MOCKDOCUMENT000000000000001",
+                        "description": "Success",
+                        "success": true,
+                        "data": {
+                          "data": {
+                            "auditTrail": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK",
+                            "documentId": "MOCKDOCUMENT000000000000001",
+                            "irn": "MOCK-APPLICATION-001",
+                            "folderId": null,
+                            "requests": [
+                              {
+                                "active": true,
+                                "email": "signer@example.test",
+                                "expired": false,
+                                "expiryDate": "04-06-2022 23:59:59",
+                                "name": "Mock Signer",
+                                "phone": "9999999999",
+                                "rejected": false,
+                                "signType": "AADHAAR",
+                                "signUrl": "http://localhost:9091/sign/00000000-0000-0000-0000-000000000001",
+                                "signed": true
+                              }
+                            ],
+                            "files": [
+                              "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMTkgPj4Kc3RyZWFtCkJUIC9GMSAxNiBUZiA0MCA3NDAgVGQgKE1PQ0sgQUdSRUVNRU5UIC0gVEVTVCBPTkxZKSBUaiAwIC0zMCBUZCAvRjEgMTEgVGYgKFN5bnRoZXRpYyBmaXh0dXJlLiBObyBjdXN0b21lciBkYXRhLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA0MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0ODAKJSVFT0YK"
+                            ],
+                            "signers": [
+                              {
+                                "name": "Mock Signer",
+                                "pincode": "000000",
+                                "state": "Mock State",
+                                "title": "0000"
+                              }
+                            ]
+                          },
+                          "messages": [],
+                          "status": 1
+                        }
+                      },
+                      "responseStatus": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "HTTP 404: mock-specific error; provider error body not established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BasicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "Any non-empty mock username/password"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "accessToken from this running mock"
+      },
+      "GatewayApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-Gateway-APIKey",
+        "description": "Any non-empty value in the mock; real HDB requires valid issued credentials"
+      },
+      "ClientId": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "client_id",
+        "description": "Any non-empty value in the mock; real HDB requires valid issued credentials"
+      },
+      "ClientSecret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "client_secret",
+        "description": "Any non-empty value in the mock; real HDB requires valid issued credentials"
+      }
+    },
+    "schemas": {
+      "TokenRequest": {
+        "type": "object",
+        "properties": {
+          "claimsSet": {
+            "type": "object",
+            "properties": {
+              "sourceCode": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sourceCode"
+            ]
+          }
+        },
+        "required": [
+          "claimsSet"
+        ]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "expiresIn": {
+            "type": "integer"
+          },
+          "tokenType": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "accessToken": {
+            "type": "string",
+            "description": "RS256 token signed by this mock; expires in 3600 seconds."
+          }
+        },
+        "required": [
+          "expiresIn",
+          "tokenType",
+          "accessToken"
+        ],
+        "additionalProperties": false
+      },
+      "CreateRequest": {
+        "type": "object",
+        "properties": {
+          "source_system": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          },
+          "webhookurl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Outbound callback destination; optional only when mock callbacks are disabled."
+          },
+          "estamp_request": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "byte",
+                    "description": "Base64 PDF. The mock returns these bytes unchanged."
+                  },
+                  "templateId": {
+                    "type": "string"
+                  },
+                  "fields": {
+                    "nullable": true,
+                    "description": "The supplied example is null; no other shape is specified."
+                  },
+                  "allowFill": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "file"
+                ]
+              },
+              "invitees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    },
+                    "emailNotification": {
+                      "type": "boolean"
+                    },
+                    "phoneNotification": {
+                      "type": "boolean"
+                    },
+                    "expiryTime": {
+                      "type": "integer"
+                    },
+                    "appearances": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x1": {
+                            "type": "integer"
+                          },
+                          "y1": {
+                            "type": "integer"
+                          },
+                          "x2": {
+                            "type": "integer"
+                          },
+                          "y2": {
+                            "type": "integer"
+                          },
+                          "page": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "fixedName": {
+                      "type": "string"
+                    },
+                    "noName": {
+                      "type": "string"
+                    },
+                    "orgConfig": {
+                      "type": "object",
+                      "properties": {
+                        "require": {
+                          "type": "boolean"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "sealType": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "enforceAuthentication": {
+                      "type": "boolean"
+                    },
+                    "captureLocation": {
+                      "type": "boolean"
+                    },
+                    "capturePhoto": {
+                      "type": "boolean"
+                    },
+                    "supportingDocuments": {
+                      "type": "string"
+                    },
+                    "webhook": {
+                      "type": "object",
+                      "properties": {
+                        "success": {
+                          "type": "string"
+                        },
+                        "failure": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "baseUrl": {
+                      "type": "string"
+                    },
+                    "redirectUrl": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "type": "integer"
+                    },
+                    "customConsent": {
+                      "type": "string"
+                    },
+                    "signatures": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "config": {
+                            "type": "object",
+                            "properties": {
+                              "authTypes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "verifyName": {
+                                "type": "boolean"
+                              },
+                              "verifyPincode": {
+                                "type": "string"
+                              },
+                              "verifyState": {
+                                "type": "string"
+                              },
+                              "verifyYob": {
+                                "type": "integer"
+                              },
+                              "verifyGender": {
+                                "type": "string"
+                              },
+                              "verifyTitle": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "passkey": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "email",
+                    "phone",
+                    "signatures"
+                  ]
+                },
+                "minItems": 1
+              },
+              "irn": {
+                "type": "string"
+              },
+              "folderId": {
+                "type": "string",
+                "nullable": true
+              },
+              "expiryDays": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3650
+              },
+              "requestSignOrder": {
+                "type": "boolean"
+              },
+              "deleteOnComplete": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              },
+              "stampSeries": {
+                "nullable": true,
+                "description": "The supplied example is null; no other shape is specified."
+              },
+              "seriesGroup": {
+                "nullable": true,
+                "description": "The supplied example is null; no other shape is specified."
+              },
+              "stampValue": {
+                "nullable": true,
+                "description": "The supplied example is null; no other shape is specified."
+              },
+              "attachments": {
+                "nullable": true,
+                "description": "The supplied example is null; no other shape is specified."
+              }
+            },
+            "required": [
+              "file",
+              "invitees",
+              "irn",
+              "folderId",
+              "expiryDays"
+            ]
+          }
+        },
+        "required": [
+          "source_system",
+          "username",
+          "password",
+          "webhookurl",
+          "estamp_request"
+        ],
+        "description": "Full supplied PDF field structure. Required markers reflect this mock's validation, not an official comprehensive HDB schema. Advanced options are accepted without executing their production behavior."
+      },
+      "CreateResponse": {
+        "type": "object",
+        "properties": {
+          "eStampLeegalityAPIResponse": {
+            "type": "object",
+            "properties": {
+              "messageHeader": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string"
+                  },
+                  "transactionId": {
+                    "type": "string"
+                  },
+                  "dateTimeStamp": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "transactionId",
+                  "dateTimeStamp"
+                ],
+                "additionalProperties": false
+              },
+              "messageBody": {
+                "type": "object",
+                "properties": {
+                  "responseDetails": {
+                    "type": "object",
+                    "properties": {
+                      "application_id": {
+                        "type": "string"
+                      },
+                      "status_code": {
+                        "type": "string",
+                        "enum": [
+                          "1"
+                        ]
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "success": {
+                        "type": "string",
+                        "enum": [
+                          "true"
+                        ]
+                      },
+                      "documentId": {
+                        "type": "string"
+                      },
+                      "invitation_detail": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "type": "string"
+                            },
+                            "phone": {
+                              "type": "string"
+                            },
+                            "signUrl": {
+                              "type": "string"
+                            },
+                            "active": {
+                              "type": "boolean"
+                            },
+                            "expiryDate": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "email",
+                            "phone",
+                            "signUrl",
+                            "active",
+                            "expiryDate"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "application_id",
+                      "status_code",
+                      "description",
+                      "success",
+                      "documentId",
+                      "invitation_detail"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "responseStatus": {
+                    "type": "string",
+                    "enum": [
+                      "Ok"
+                    ]
+                  }
+                },
+                "required": [
+                  "responseDetails",
+                  "responseStatus"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "messageHeader",
+              "messageBody"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "eStampLeegalityAPIResponse"
+        ],
+        "additionalProperties": false
+      },
+      "DocumentDetailsWrappedRequest": {
+        "type": "object",
+        "properties": {
+          "leegalityGetDocumentDetailAPIRequest": {
+            "type": "object",
+            "properties": {
+              "messageHeader": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string"
+                  },
+                  "transactionId": {
+                    "type": "string"
+                  },
+                  "dateTimeStamp": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "transactionId",
+                  "dateTimeStamp"
+                ]
+              },
+              "messageBody": {
+                "type": "object",
+                "properties": {
+                  "documentid": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "documentid"
+                ]
+              }
+            },
+            "required": [
+              "messageHeader",
+              "messageBody"
+            ]
+          }
+        },
+        "required": [
+          "leegalityGetDocumentDetailAPIRequest"
+        ]
+      },
+      "DocumentDetailsFlatRequest": {
+        "type": "object",
+        "properties": {
+          "source_system": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          },
+          "documentid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_system",
+          "username",
+          "password",
+          "documentid"
+        ],
+        "description": "Compatibility input from the ODT field table, which conflicts with the wrapped request example. The response remains wrapped."
+      },
+      "DocumentDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "leegalityGetDocumentDetailAPIResponse": {
+            "type": "object",
+            "properties": {
+              "messageHeader": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string"
+                  },
+                  "transactionId": {
+                    "type": "string"
+                  },
+                  "dateTimeStamp": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "transactionId",
+                  "dateTimeStamp"
+                ],
+                "additionalProperties": false
+              },
+              "messageBody": {
+                "type": "object",
+                "properties": {
+                  "responseDetails": {
+                    "type": "object",
+                    "properties": {
+                      "application_id": {
+                        "type": "string"
+                      },
+                      "documentid": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "success": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      },
+                      "data": {
+                        "type": "object",
+                        "properties": {
+                          "data": {
+                            "type": "object",
+                            "properties": {
+                              "auditTrail": {
+                                "type": "string",
+                                "format": "byte",
+                                "description": "Base64 mock PDF after completion; empty string before completion."
+                              },
+                              "documentId": {
+                                "type": "string"
+                              },
+                              "irn": {
+                                "type": "string"
+                              },
+                              "folderId": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "requests": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "active": {
+                                      "type": "boolean"
+                                    },
+                                    "email": {
+                                      "type": "string"
+                                    },
+                                    "expired": {
+                                      "type": "boolean"
+                                    },
+                                    "expiryDate": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "phone": {
+                                      "type": "string"
+                                    },
+                                    "rejected": {
+                                      "type": "boolean"
+                                    },
+                                    "signType": {
+                                      "type": "string"
+                                    },
+                                    "signUrl": {
+                                      "type": "string"
+                                    },
+                                    "signed": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "active",
+                                    "email",
+                                    "expired",
+                                    "expiryDate",
+                                    "name",
+                                    "phone",
+                                    "rejected",
+                                    "signType",
+                                    "signUrl",
+                                    "signed"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "files": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "byte"
+                                }
+                              },
+                              "signers": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "pincode": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "pincode",
+                                    "state",
+                                    "title"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "One synthetic entry per signed invitee. ODT sample repeats a signer 13 times without a cardinality rule."
+                              }
+                            },
+                            "required": [
+                              "auditTrail",
+                              "documentId",
+                              "irn",
+                              "folderId",
+                              "requests",
+                              "files",
+                              "signers"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "messages": {
+                            "type": "array",
+                            "items": {},
+                            "maxItems": 0
+                          },
+                          "status": {
+                            "type": "integer",
+                            "enum": [
+                              1
+                            ]
+                          }
+                        },
+                        "required": [
+                          "data",
+                          "messages",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "application_id",
+                      "documentid",
+                      "description",
+                      "success",
+                      "data"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "responseStatus": {
+                    "type": "string",
+                    "enum": [
+                      "ok"
+                    ]
+                  }
+                },
+                "required": [
+                  "responseDetails",
+                  "responseStatus"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "messageHeader",
+              "messageBody"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "leegalityGetDocumentDetailAPIResponse"
+        ],
+        "additionalProperties": false,
+        "description": "Also used as the outgoing callback body, as confirmed. Polling reflects current status; pending/partial/expired values are mock assumptions because only a signed-success example was provided."
+      },
+      "MockError": {
+        "type": "object",
+        "required": [
+          "mockError"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mockError": {
+            "type": "string"
+          }
+        }
+      },
+      "EsignRequestList": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "All eSign requests in the current process, before filtering."
+          },
+          "count": {
+            "type": "integer",
+            "description": "Number of requests returned after filtering."
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "documentId": {
+                  "type": "string"
+                },
+                "applicationId": {
+                  "type": "string"
+                },
+                "irn": {
+                  "type": "string"
+                },
+                "fileName": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING_ESIGN",
+                    "PARTIALLY_SIGNED",
+                    "EXPIRED",
+                    "ESIGNED",
+                    "CALLBACK_PENDING",
+                    "CALLBACK_IN_PROGRESS",
+                    "CALLBACK_RETRYING",
+                    "CALLBACK_ACKNOWLEDGED",
+                    "CALLBACK_FAILED",
+                    "CALLBACK_INTERRUPTED"
+                  ]
+                },
+                "signingStatus": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING_ESIGN",
+                    "PARTIALLY_SIGNED",
+                    "ESIGNED",
+                    "EXPIRED"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "completedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "inviteeCount": {
+                  "type": "integer"
+                },
+                "signedInviteeCount": {
+                  "type": "integer"
+                },
+                "callback": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "WAITING_FOR_ESIGN",
+                        "DISABLED",
+                        "QUEUED",
+                        "SENDING",
+                        "RETRYING",
+                        "ACKNOWLEDGED",
+                        "FAILED",
+                        "INTERRUPTED"
+                      ],
+                      "description": "ACKNOWLEDGED means the receiver returned HTTP 2xx, not proof that downstream business processing finished."
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "lastHttpStatus": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "lastAttemptAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "acknowledgedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "nextAttemptAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "lastError": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "attempts",
+                    "lastHttpStatus",
+                    "lastAttemptAt",
+                    "acknowledgedAt",
+                    "nextAttemptAt",
+                    "lastError",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "documentId",
+                "applicationId",
+                "irn",
+                "fileName",
+                "status",
+                "signingStatus",
+                "createdAt",
+                "expiresAt",
+                "completedAt",
+                "inviteeCount",
+                "signedInviteeCount",
+                "callback"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "total",
+          "count",
+          "requests"
+        ],
+        "additionalProperties": false
+      },
+      "CallbackInbox": {
+        "type": "object",
+        "properties": {
+          "totalDocuments": {
+            "type": "integer"
+          },
+          "totalDeliveries": {
+            "type": "integer"
+          },
+          "callbacks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "documentId": {
+                  "type": "string"
+                },
+                "applicationId": {
+                  "type": "string"
+                },
+                "irn": {
+                  "type": "string"
+                },
+                "deliveries": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "firstReceivedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "lastReceivedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "documentId",
+                "applicationId",
+                "irn",
+                "deliveries",
+                "firstReceivedAt",
+                "lastReceivedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "totalDocuments",
+          "totalDeliveries",
+          "callbacks"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+server:
+  port: ${PORT:9091}
+  address: ${BIND_ADDRESS:127.0.0.1}
+spring:
+  application:
+    name: hdb-esign-mock-v2
+  web:
+    resources:
+      add-mappings: false
+mock:
+  public-base-url: ${MOCK_PUBLIC_BASE_URL:http://localhost:9091}
+  auto-complete: ${MOCK_AUTO_COMPLETE:false}
+  callback-enabled: ${MOCK_CALLBACK_ENABLED:true}
+  document-details-enabled: ${MOCK_DOCUMENT_DETAILS_ENABLED:true}
+  document-details-require-bearer: ${MOCK_DOCUMENT_DETAILS_REQUIRE_BEARER:false}
+  completion-delay: ${MOCK_COMPLETION_DELAY:10s}
+  callback-attempts: ${MOCK_CALLBACK_ATTEMPTS:3}
+  callback-retry-delay: ${MOCK_CALLBACK_RETRY_DELAY:2s}
+  callback-timeout: ${MOCK_CALLBACK_TIMEOUT:5s}
+  callback-authorization: ${MOCK_CALLBACK_AUTHORIZATION:}
